@@ -1,7 +1,7 @@
 // Tumbleworks physics: a verlet engine.
 // Points carry position and previous position (velocity is implicit). Bodies are
 // built from points joined by sticks (rigid), springs (soft) and ropes
-// (max-distance only). The step runs on a fixed 1/120 s timestep with 10
+// (max-distance only). The step runs on a fixed 1/120 s timestep with 24
 // constraint iterations, per-material friction and restitution, and a settle
 // phase that damps bodies at rest so towers stand still until struck.
 
@@ -392,8 +392,8 @@ export class World {
         if (b.sleep > 30) {
           for (const p of b.points) {
             if (p.pinned) continue;
-            p.px = p.x - (p.x - p.px) * 0.2;
-            p.py = p.y - (p.y - p.py) * 0.2;
+            p.px = p.x - (p.x - p.px) * 0.1;
+            p.py = p.y - (p.y - p.py) * 0.1;
           }
         }
       } else {

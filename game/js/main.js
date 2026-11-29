@@ -186,6 +186,36 @@ function frame(now) {
     ctx.font = 'bold 13px sans-serif';
     ctx.fillText('Click anywhere to fire', c.x + 30, c.y + 5);
   }
+  // Trajectory preview in topple mode: a dotted parabola from the cannon
+  // toward the mouse, using the exact math fireCannon() uses (same 40 px
+  // spawn offset, 2000 px/s speed, world gravity and verlet damping), so the
+  // aim shown is the aim the ball takes. Live play only — never in a staged
+  // screenshot scene (shotMode) or before the mouse has moved.
+  if (!shotMode && challenge.mode === 'topple' && challenge.cannon && input.tool === 'grab' && challenge.state === 'playing' && input.mouse.seen) {
+    const c = challenge.cannon;
+    const dx = input.mouse.x - c.x;
+    const dy = input.mouse.y - c.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d, uy = dy / d;
+    let x = c.x + ux * 40, y = c.y + uy * 40;
+    let sx = ux * 2000 * STEP, sy = uy * 2000 * STEP;
+    const g = world.gravity * STEP * STEP;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    for (let i = 0; i < 150; i++) {
+      sx *= 0.999; sy *= 0.999;
+      x += sx; y += sy + g;
+      ctx.lineTo(x, y);
+      if (y >= GROUND_Y - 2 || x < 0 || x > VIEW_W) break;
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 8]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
   // Drag preview for plank / rope.
   if (input.dragAnchor && (input.tool === 'plank' || input.tool === 'rope')) {
     ctx.beginPath();
@@ -220,8 +250,10 @@ function bindControls() {
     setStatus(slowmo ? 'Slow motion on' : 'Slow motion off');
   });
   document.getElementById('undo-btn').addEventListener('click', () => {
-    if (input.undo()) setStatus('Undid the last build');
-    else setStatus('Nothing to undo');
+    if (input.undo()) {
+      challenge.resyncAfterUndo();
+      setStatus('Undid the last build');
+    } else setStatus('Nothing to undo');
   });
   document.getElementById('clear-btn').addEventListener('click', () => {
     input.pushUndo();
@@ -261,7 +293,10 @@ function bindControls() {
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
       e.preventDefault();
-      if (input.undo()) setStatus('Undid the last build');
+      if (input.undo()) {
+        challenge.resyncAfterUndo();
+        setStatus('Undid the last build');
+      }
     }
     if (e.key === ' ') {
       e.preventDefault();

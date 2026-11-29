@@ -25,7 +25,7 @@ export class Input {
     this.world = world;
     this.hooks = hooks; // { onMutate(), onGrab(), onRelease(), onSpawn(kind) }
     this.tool = 'grab';
-    this.mouse = { x: 0, y: 0, down: false };
+    this.mouse = { x: 0, y: 0, down: false, seen: false };
     this.dragPoint = null;
     this.dragAnchor = null; // {x, y} where a drag started (plank / rope)
     this.springFirst = null;
@@ -101,6 +101,7 @@ export class Input {
     const p = this.toWorld(e);
     this.mouse.x = p.x;
     this.mouse.y = p.y;
+    this.mouse.seen = true;
     if (this.dragPoint) {
       // Drag with a soft spring: the point chases the mouse.
       const pt = this.dragPoint;

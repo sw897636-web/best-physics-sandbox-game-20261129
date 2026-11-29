@@ -72,3 +72,24 @@ function step(world, seconds) {
   const speed = Math.hypot(p.x - p.px, p.y - p.py) / STEP;
   console.log('TEST ball-rests: y =', p.y.toFixed(1), '(ground 622), speed =', speed.toFixed(1), 'px/s', Math.abs(p.y - 622) < 3 && speed < 60 ? 'PASS' : 'FAIL');
 }
+// Test 6: the 3rd cannon shot gets its flight time — no instant loss.
+// Drives the real Challenge (fireCannon + updateTopple), not just World.step:
+// the old Test 2 only stepped the world, which is why it never caught the
+// one-frame loss after the 3rd shot.
+{
+  const { Challenge } = await import('../game/js/challenge.js');
+  const w = new World(1280, 720, 640);
+  const ch = new Challenge(w, {});
+  ch.setMode('topple');
+  // Fire all 3 shots straight up: a clean miss of the tower, so the star
+  // stays and the only way to lose is the shotsLeft clock.
+  for (let i = 0; i < 3; i++) ch.fireCannon(90, 100);
+  const stepCh = (seconds) => {
+    const n = Math.round(seconds / STEP);
+    for (let i = 0; i < n; i++) { w.step(STEP); ch.update(); }
+  };
+  stepCh(0.5); // the last ball is still flying: must NOT be lost yet
+  const early = ch.state;
+  stepCh(2.0); // grace (1.5 s) expired, star still stands: now lost
+  console.log('TEST third-shot-grace: state after 0.5s =', early, ', after 2.5s =', ch.state, early === 'playing' && ch.state === 'lost' ? 'PASS' : 'FAIL');
+}

@@ -26,6 +26,7 @@ export class Challenge {
     this.car = null;
     this.carStartX = 0;
     this.message = '';
+    this.lastShotTime = 0; // world.time of the most recent cannon shot (for the loss grace period)
   }
 
   setMode(mode) {
@@ -51,7 +52,7 @@ export class Challenge {
     // A starter scene: a small tower, a bridge over a pond dip, a cart, some balls.
     const world = this.world;
     const G = world.groundY;
-    this.towerBodies = makeTower(world, 1020, G, 4);
+    this.towerBodies = makeTower(world, 1020, G, 5);
     makeBridge(world, 380, 620, G - 60, 6);
     world.addBody(makeCar(120, G - 28));
     world.addBody(makeBall(200, 200, 18, 'rubber'));
@@ -93,6 +94,7 @@ export class Challenge {
     ball.points[0].px = ball.points[0].x - (dx / d) * speed * (1 / 120);
     ball.points[0].py = ball.points[0].y - (dy / d) * speed * (1 / 120);
     this.world.addBody(ball);
+    this.lastShotTime = this.world.time;
     this.shotsLeft -= 1;
     this.hooks.onEvent && this.hooks.onEvent(this.shotsLeft > 0 ? `${this.shotsLeft} shots left` : 'Last shot!');
     return true;
@@ -140,8 +142,9 @@ export class Challenge {
       this.message = `Star down! Score ${this.score} — ${this.shotsLeft} shots to spare.`;
       return;
     }
-    if (this.shotsLeft <= 0) {
-      // Give the last ball a moment to finish its flight.
+    if (this.shotsLeft <= 0 && this.world.time - this.lastShotTime > 1.5) {
+      // The last ball needs ~0.45 s of flight before the loss can be judged;
+      // without the grace period the challenge was lost one frame after the 3rd shot.
       this.shotsLeft = -1; // only count the loss once
       this.state = 'lost';
       this.hooks.onLose && this.hooks.onLose();
@@ -163,6 +166,18 @@ export class Challenge {
       this.state = 'lost';
       this.hooks.onLose && this.hooks.onLose();
       this.message = 'The cart fell in the gap. Rebuild and try again!';
+    }
+  }
+
+  /** After Input.undo() restores a snapshot, world.restore() rebuilds brand-new
+    * body/point objects, so Challenge's cached references go stale. Re-find them
+    * from the rebuilt world. Call after every successful input.undo(). */
+  resyncAfterUndo() {
+    if (this.mode === 'topple' || this.mode === 'sandbox') {
+      this.towerBodies = this.world.bodies.filter((b) => b.kind === 'box' || b.kind === 'star');
+      this.star = this.world.bodies.find((b) => b.kind === 'star') || null;
+    } else if (this.mode === 'bridge') {
+      this.car = this.world.bodies.find((b) => b.kind === 'car') || null;
     }
   }
 

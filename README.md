@@ -23,7 +23,7 @@ vanilla JavaScript and Canvas — no libraries, no network, everything in `game/
 
 ## How it works
 
-- `game/js/physics.js` — the verlet engine: fixed 1/120 s steps, 10 constraint
+- `game/js/physics.js` — the verlet engine: fixed 1/120 s steps, 24 constraint
   iterations, per-material friction and restitution, a settle phase so towers
   stand still until struck.
 - `game/js/bodies.js` — body factories: ball, crate, plank, wheel, rope, pin,
@@ -46,4 +46,6 @@ mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
 Screenshots in `screenshots/` are real renders of the game's own code, staged
-through `?shot=` scenes listed in `shots.json`.
+through `?shot=` scenes listed in `shots.json`. They are captured locally with
+Playwright (dev-only, `tests/shoot.mjs` — the headless Chromium it drives is a
+system install, not vendored into this repo).

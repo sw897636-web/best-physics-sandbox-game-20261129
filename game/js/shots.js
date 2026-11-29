@@ -42,8 +42,10 @@ export function stageShot(name, game) {
   }
   if (name === 'challenge') {
     challenge.setMode('topple');
-    challenge.fireCannon(980, world.groundY - 265);
-    runSteps(world, 0.5); // ball mid-flight, closing on the tower
+    // Aim 136 px above the star to compensate the gravity drop over the
+    // 890 px flight; 0.3 s of flight catches the ball clearly mid-air.
+    challenge.fireCannon(980, world.groundY - 265 - 136);
+    runSteps(world, 0.3); // ball mid-flight, closing on the tower
     game.spawnDustFromImpacts();
     return { paused: true, note: 'cannon ball in flight at the star tower' };
   }

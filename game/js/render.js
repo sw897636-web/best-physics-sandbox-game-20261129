@@ -348,9 +348,17 @@ export function drawWorld(ctx, world, particles, trails, groundY, gap) {
         drawWheel(ctx, body);
         break;
       case 'rope':
-      case 'bridge':
         drawRope(ctx, body);
         break;
+      case 'bridge': {
+        // A bridge stores two point chains (left rope + right rope) in one
+        // array; drawing one continuous polyline through both zigzags across
+        // the gap. Draw the two chains separately.
+        const half = body.points.length / 2;
+        drawRope(ctx, { points: body.points.slice(0, half) });
+        drawRope(ctx, { points: body.points.slice(half) });
+        break;
+      }
       case 'pin':
         drawPin(ctx, body);
         break;
