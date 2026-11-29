@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumbleworks — a physics sandbox</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🧱</span>
+    <div>
+      <h1>Tumbleworks</h1>
+      <p class="tagline">Build it. Break it. Build it better.</p>
+    </div>
+  </div>
+  <nav id="modes" class="modes" aria-label="Game modes"></nav>
+  <div class="stats">
+    <span id="bodies">Parts: 0</span>
+    <span id="fps">FPS: 0</span>
+  </div>
+</header>
+
+<div id="toolbar" class="toolbar" aria-label="Build tools"></div>
+
+<main class="stage">
+  <div id="banner" class="banner" role="status"></div>
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div id="challenge-panel" class="challenge-panel" style="display:none">
+    <span id="challenge-text"></span>
+    <span id="cannon-hint" style="display:none">Click the sky to fire the cannon</span>
+    <button id="roll-btn" style="display:none">Roll the cart!</button>
+    <button id="retry-btn">Retry</button>
+  </div>
+</main>
+
+<footer class="controls">
+  <button id="pause-btn">Pause</button>
+  <button id="slow-btn">Slow-mo</button>
+  <button id="undo-btn">Undo</button>
+  <button id="clear-btn">Clear</button>
+  <button id="sound-btn">Sound: On</button>
+  <label class="gravity">Gravity
+    <input id="gravity" type="range" min="200" max="2600" step="50" value="1400">
+    <span id="gravity-val">1400</span>
+  </label>
+  <span id="status" class="status">Loading…</span>
+</footer>
+
+<p class="help">Drag with Grab to move parts. Space pauses. Ctrl+Z undoes a build. In Topple mode, click the sky to fire the cannon at the golden star.</p>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
